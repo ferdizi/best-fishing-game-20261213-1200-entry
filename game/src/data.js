@@ -133,9 +133,9 @@ DC.shopItem = function (catKey, id) {
 
 // Sky and water palettes for the four moods of a day.
 DC.PHASES = [
-  { name: 'DAWN',   at: 0.00, skyTop: '#ffb37a', skyLow: '#ffe3b3', sun: '#ffdf6b', waterTop: '#37b8b0', waterLow: '#146b78', hill: '#7fb069' },
-  { name: 'NOON',   at: 0.34, skyTop: '#5ec8f2', skyLow: '#c9f2ff', sun: '#fff3a0', waterTop: '#2ec4c6', waterLow: '#0f6f8c', hill: '#5da85e' },
-  { name: 'GOLDEN', at: 0.67, skyTop: '#ff9a5c', skyLow: '#ffd9a0', sun: '#ffb03d', waterTop: '#2aa8a8', waterLow: '#125e74', hill: '#6f9e57' },
+  { name: 'DAWN',   at: 0.00, skyTop: '#ffc08a', skyLow: '#ffedc4', sun: '#ffdf6b', waterTop: '#45cfc4', waterLow: '#1a7d8c', hill: '#7fb069' },
+  { name: 'NOON',   at: 0.34, skyTop: '#6fd4ff', skyLow: '#d8f6ff', sun: '#fff3a0', waterTop: '#3ad6d4', waterLow: '#14809e', hill: '#5da85e' },
+  { name: 'GOLDEN', at: 0.67, skyTop: '#ffab6e', skyLow: '#ffe6b0', sun: '#ffb03d', waterTop: '#38bcb4', waterLow: '#177084', hill: '#6f9e57' },
   { name: 'DUSK',   at: 0.88, skyTop: '#7a6cc8', skyLow: '#ffb37a', sun: '#ff8a5c', waterTop: '#2a8aa8', waterLow: '#0e4a66', hill: '#4e7d52' }
 ];
 

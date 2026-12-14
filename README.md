@@ -46,6 +46,25 @@ alert, reel clicks, catch jingles and a gentle lake ambience with birds.
 All art is drawn in code on the canvas; there are no image or audio files
 and no network requests.
 
+## v2 improvements
+
+- The hooked fish now thrashes half out of the surface with a foam and
+  spray splash crown, instead of floating above the water.
+- The fishing line is drawn thick with a dark outline and bright core,
+  running from the rod tip to a visible steel hook in the fish's mouth,
+  with the bobber riding the line.
+- Every phase announces itself with a big banner: AIM / CAST with power
+  percent and target depth zone, WAIT FOR THE BITE, BITE! HOOK IT!, and
+  REEL! HOLD = pull, RELEASE = slack (plus LEGENDARY ON THE LINE).
+- The tension meter has labeled zones: green SAFE and red DANGER, with a
+  large needle and a hint line that never clips the frame edge.
+- Catches are counted out loud: the catch card shows +1 CAUGHT with the
+  running total, the fish plate shows what the fish is worth, and the
+  catch log, shop prices and DAY WORTH figures are all larger.
+- Brighter sky and water, solid-backed SHALLOW / MID-WATER / DEEP pills,
+  and bigger bait, depth-chart and target-fish labels throughout, so the
+  whole game reads at thumbnail size.
+
 ## How to run
 
 Open `game/index.html` in a desktop browser. That is the whole game;

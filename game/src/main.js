@@ -613,24 +613,26 @@ var DC = window.DC = window.DC || {};
                   line: ['basic', 'braided'], boat: ['dock', 'rowboat'] };
       S.equipped = { rod: 'fiberglass', bait: 'glow', line: 'braided', boat: 'rowboat' };
       var koi = DC.speciesById('koi');
+      // the koi thrashes half out of the surface, mouth toward the rod,
+      // so line, hook, bobber and splash all read in one glance
       S.fish = {
-        sp: koi, kg: 8.4, lenCm: 112, len: 452, x: 648, y: 292,
-        dist: 180, startDist: 560, tension: 56,
+        sp: koi, kg: 8.4, lenCm: 112, len: 460, x: 678, y: DC.WATER_Y + 24,
+        dist: 335, startDist: 560, tension: 56,
         surge: 0.15, surgeTarget: 0, surgeT: 2, surging: false,
-        dangerT: 0, slackT: 0, jumpPhase: 0.5, tickT: 0, strainT: 0
+        dangerT: 0, slackT: 0, jumpPhase: -1, tickT: 0, strainT: 0
       };
-      for (var i = 0; i < 64; i++) {
+      for (var i = 0; i < 90; i++) {
         S.particles.push({
-          x: 648 + rand(-215, 215), y: DC.WATER_Y - rand(-6, 120),
-          vx: 0, vy: 0, r: rand(3.5, 8),
-          color: rng() < 0.45 ? '#ffffff' : '#a8ecff',
+          x: 678 + rand(-225, 270), y: DC.WATER_Y - rand(-4, 150),
+          vx: 0, vy: 0, r: rand(4, 10),
+          color: rng() < 0.55 ? '#ffffff' : '#a8ecff',
           age: 0.1, life: 2, grav: 0
         });
       }
-      S.rings.push({ x: 648, y: DC.WATER_Y + 6, r: 120, age: 0.2, life: 2 });
-      S.rings.push({ x: 648, y: DC.WATER_Y + 6, r: 74, age: 0.2, life: 2 });
-      S.rings.push({ x: 648, y: DC.WATER_Y + 6, r: 36, age: 0.2, life: 2 });
-      S.floaters.push({ str: 'PERFECT HOOK!', x: 402, y: 176, color: '#ffd94d', size: 34, age: 0.25, life: 2 });
+      S.rings.push({ x: 678, y: DC.WATER_Y + 8, r: 175, age: 0.2, life: 2 });
+      S.rings.push({ x: 678, y: DC.WATER_Y + 8, r: 118, age: 0.2, life: 2 });
+      S.rings.push({ x: 678, y: DC.WATER_Y + 8, r: 62, age: 0.2, life: 2 });
+      S.floaters.push({ str: 'PERFECT HOOK!', x: 496, y: 214, color: '#ffd94d', size: 38, age: 0.05, life: 2 });
     } else if (name === 'cast') {
       S.mode = 'charging';
       S.dayLeft = 132;
