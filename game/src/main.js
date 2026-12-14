@@ -578,9 +578,9 @@ var DC = window.DC = window.DC || {};
   function seedCatchHistory() {
     S.day = 2;
     S.gold = 1240;
-    S.caught = 7;
+    S.caught = 14;
     S.combo = 3;
-    S.bestCombo = 4;
+    S.bestCombo = 5;
     S.dayEarned = 1240;
     S.goal = 1500;
     S.goalDone = false;
@@ -593,7 +593,7 @@ var DC = window.DC = window.DC || {};
     ];
     var counts = { minnow: [6, 0.4], dace: [5, 0.8], perch: [4, 1.2], mudcat: [3, 2.8],
                    trout: [2, 2.2], pike: [1, 3.4], bass: [2, 3.1], eel: [1, 2.6],
-                   sturgeon: [1, 6.2] };
+                   sturgeon: [1, 6.2], angler: [1, 4.8], arowana: [2, 5.6] };
     Object.keys(counts).forEach(function (id) {
       S.log[id] = { count: counts[id][0], best: counts[id][1] };
     });
@@ -604,6 +604,17 @@ var DC = window.DC = window.DC || {};
     S.time = 14.35;
     seedCatchHistory();
     if (name === 'cover') {
+      // the poster title screen: sunset lake, koi leaping on the line
+      S.mode = 'title';
+      S.dayLeft = 54;
+      S.weather = 'clear';
+      S.aimAngle = -0.98;
+      S.owned = { rod: ['bamboo', 'fiberglass'], bait: ['worm', 'corn', 'shrimp', 'glow'],
+                  line: ['basic', 'braided'], boat: ['dock', 'rowboat'] };
+      S.equipped = { rod: 'fiberglass', bait: 'glow', line: 'braided', boat: 'rowboat' };
+    } else if (name === 'reel' || name === 'cast') {
+      // real gameplay, kept clean: the koi thrashing at the surface,
+      // line and hook visible, catch log and day worth on the rail
       S.mode = 'reeling';
       S.dayLeft = 54;                       // golden hour
       S.weather = 'clear';
@@ -613,41 +624,22 @@ var DC = window.DC = window.DC || {};
                   line: ['basic', 'braided'], boat: ['dock', 'rowboat'] };
       S.equipped = { rod: 'fiberglass', bait: 'glow', line: 'braided', boat: 'rowboat' };
       var koi = DC.speciesById('koi');
-      // the koi thrashes half out of the surface, mouth toward the rod,
-      // so line, hook, bobber and splash all read in one glance
       S.fish = {
-        sp: koi, kg: 8.4, lenCm: 112, len: 460, x: 678, y: DC.WATER_Y + 24,
+        sp: koi, kg: 8.4, lenCm: 112, len: 430, x: 672, y: DC.WATER_Y + 22,
         dist: 335, startDist: 560, tension: 56,
         surge: 0.15, surgeTarget: 0, surgeT: 2, surging: false,
         dangerT: 0, slackT: 0, jumpPhase: -1, tickT: 0, strainT: 0
       };
-      for (var i = 0; i < 90; i++) {
+      for (var i = 0; i < 44; i++) {
         S.particles.push({
-          x: 678 + rand(-225, 270), y: DC.WATER_Y - rand(-4, 150),
-          vx: 0, vy: 0, r: rand(4, 10),
+          x: 672 + rand(-200, 240), y: DC.WATER_Y - rand(-4, 120),
+          vx: 0, vy: 0, r: rand(3.5, 8),
           color: rng() < 0.55 ? '#ffffff' : '#a8ecff',
           age: 0.1, life: 2, grav: 0
         });
       }
-      S.rings.push({ x: 678, y: DC.WATER_Y + 8, r: 175, age: 0.2, life: 2 });
-      S.rings.push({ x: 678, y: DC.WATER_Y + 8, r: 118, age: 0.2, life: 2 });
-      S.rings.push({ x: 678, y: DC.WATER_Y + 8, r: 62, age: 0.2, life: 2 });
-      S.floaters.push({ str: 'PERFECT HOOK!', x: 496, y: 214, color: '#ffd94d', size: 38, age: 0.05, life: 2 });
-    } else if (name === 'cast') {
-      S.mode = 'charging';
-      S.dayLeft = 132;
-      S.weather = 'breeze';
-      S.gold = 860; S.caught = 3; S.combo = 2; S.dayEarned = 412; S.goal = 750;
-      S.aimAngle = -0.78;
-      S.power = 78;
-      S.owned = { rod: ['bamboo'], bait: ['worm', 'corn', 'shrimp'],
-                  line: ['basic'], boat: ['dock'] };
-      S.equipped = { rod: 'bamboo', bait: 'shrimp', line: 'basic', boat: 'dock' };
-      S.recent = S.recent.slice(0, 2);
-      var sim = DC.simulateCast(S);
-      var apex = sim.points[Math.floor(sim.points.length * 0.42)];
-      S.poseBobber = { x: apex.x, y: apex.y };
-      say('Release to cast into DEEP water!', 99);
+      S.rings.push({ x: 672, y: DC.WATER_Y + 8, r: 150, age: 0.2, life: 2 });
+      S.rings.push({ x: 672, y: DC.WATER_Y + 8, r: 92, age: 0.2, life: 2 });
     } else if (name === 'shop') {
       S.mode = 'aim';
       S.overlay = 'shop';
@@ -660,14 +652,14 @@ var DC = window.DC = window.DC || {};
       S.mode = 'aim';
       S.overlay = 'log';
       S.dayLeft = 71;
-      S.weather = 'rain';
+      S.weather = 'clear';
       S.owned = { rod: ['bamboo', 'fiberglass'], bait: ['worm', 'corn', 'shrimp', 'glow'],
                   line: ['basic', 'braided'], boat: ['dock', 'rowboat'] };
       S.equipped = { rod: 'fiberglass', bait: 'glow', line: 'braided', boat: 'rowboat' };
     }
   }
 
-  if (shotName && ['cover', 'cast', 'shop', 'log'].indexOf(shotName) >= 0) {
+  if (shotName && ['cover', 'reel', 'cast', 'shop', 'log'].indexOf(shotName) >= 0) {
     pose(shotName);
   }
 

@@ -1,5 +1,6 @@
-// Dawncatch Lake - all drawing. Bright, dense, big labels: the whole
-// game must read at a glance, even shrunk to a thumbnail.
+// Dawncatch Lake - all drawing. v3: a clean scenic poster title, a
+// quiet game-like HUD with small hints instead of banners, and the
+// depth shown where it belongs - the catch log and the shop.
 
 var DC = window.DC = window.DC || {};
 DC.buttons = [];
@@ -263,7 +264,7 @@ DC.buttons = [];
 
   function drawPines(c, baseY, color, seed, minH, maxH) {
     c.fillStyle = color;
-    for (var x = -10; x < DC.RAIL_X + 30; x += 34) {
+    for (var x = -10; x < DC.W + 30; x += 34) {
       var n = Math.sin(x * 0.37 + seed) * 0.5 + Math.sin(x * 0.11 + seed * 2) * 0.5;
       var h = DC.lerp(minH, maxH, (n + 1) / 2);
       var w = h * 0.42;
@@ -480,14 +481,12 @@ DC.buttons = [];
     drawReeds(c, 300, 470, 5, t, 104);
     drawReeds(c, 936, 478, 5, t, 118);
 
-    // depth zone name pills on solid dark backing, drawn over everything
-    // in the water so SHALLOW / MID-WATER / DEEP never get obscured
+    // depth zone names as quiet lettering on the lake bed, no pills
     DC.ZONES.forEach(function (z) {
       var cx = (z.x0 + z.x1) / 2;
-      rr(c, cx - 92, DC.BOTTOM_Y - 50, 184, 38, 19);
-      c.fillStyle = 'rgba(6,42,52,0.92)'; c.fill();
-      c.lineWidth = 3; c.strokeStyle = z.color; c.stroke();
-      text(c, z.name, cx, DC.BOTTOM_Y - 30, 23, z.color, 'center', '900');
+      c.globalAlpha = 0.85;
+      outlined(c, z.name, cx, DC.BOTTOM_Y - 24, 17, z.color, 'center');
+      c.globalAlpha = 1;
     });
 
     if (S.weather === 'rain') {
@@ -709,18 +708,20 @@ DC.buttons = [];
     c.stroke();
   }
 
-  // A phase banner pill across the top of the scene: CAST / REEL / BITE
-  // instructions big enough to read in a shrunk thumbnail.
+  // A small translucent hint at the top of the scene. v2 shouted every
+  // phase in a huge banner and the scene disappeared behind the text;
+  // the bottom bar already carries the detailed instructions.
   function phaseBanner(c, cx, y, w, h, fill, main, sub) {
-    rr(c, cx - w / 2, y, w, h, h / 2);
-    c.fillStyle = fill; c.fill();
-    c.lineWidth = 4; c.strokeStyle = '#ffffff'; c.stroke();
-    if (sub) {
-      text(c, main, cx, y + h / 2 - 13, 32, '#ffffff', 'center', '900');
-      text(c, sub, cx, y + h / 2 + 17, 19, '#fff3c4', 'center', '900');
-    } else {
-      text(c, main, cx, y + h / 2 + 1, 27, '#ffffff', 'center', '900');
-    }
+    var label = main;
+    c.font = '800 19px "Trebuchet MS", Verdana, sans-serif';
+    var tw = c.measureText(label).width + 44;
+    var px = DC.clamp(cx, tw / 2 + 14, DC.RAIL_X - tw / 2 - 14);
+    rr(c, px - tw / 2, y, tw, 36, 18);
+    c.fillStyle = 'rgba(6,42,52,0.62)'; c.fill();
+    c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,0.45)'; c.stroke();
+    c.fillStyle = fill;
+    c.beginPath(); c.arc(px - tw / 2 + 20, y + 18, 6, 0, Math.PI * 2); c.fill();
+    text(c, label, px + 10, y + 19, 19, '#ffffff', 'center', '800');
   }
 
   function drawBobber(c, x, y, dip) {
@@ -1045,7 +1046,8 @@ DC.buttons = [];
       var tx = cx0 + 98, tw = cw - 98;
       rr(c, tx, y + 31, tw, 32, 16);
       c.fillStyle = 'rgba(0,0,0,0.5)'; c.fill();
-      // labeled zones: slack, green SAFE, amber, red DANGER
+      // colour zones only: slack blue, safe green, amber, danger red.
+      // The needle and the hint line below say the rest.
       rr(c, tx + 3, y + 34, tw * 0.22, 26, 12);
       c.fillStyle = 'rgba(87,182,255,0.55)'; c.fill();
       rr(c, tx + tw * 0.25, y + 34, tw * 0.5, 26, 10);
@@ -1054,8 +1056,6 @@ DC.buttons = [];
       c.fillStyle = '#ffb03d'; c.fill();
       rr(c, tx + tw * 0.82, y + 34, tw * 0.18 - 3, 26, 10);
       c.fillStyle = '#e74c3c'; c.fill();
-      text(c, 'SAFE', tx + tw * 0.42, y + 48, 20, '#06351c', 'center', '900');
-      text(c, 'DANGER', tx + tw * 0.91, y + 48, 14, '#ffffff', 'center', '900');
       var needleX = tx + tw * DC.clamp(f.tension / 100, 0, 1);
       c.fillStyle = '#ffffff';
       c.beginPath();
@@ -1118,10 +1118,7 @@ DC.buttons = [];
       c.ellipse(sim.landX, DC.WATER_Y + 4, 34 + Math.sin(t * 5) * 5, 11, 0, 0, Math.PI * 2);
       c.stroke();
       var labelX = DC.clamp(sim.landX, 430, 900);
-      rr(c, labelX - 88, DC.WATER_Y - 56, 176, 40, 20);
-      c.fillStyle = 'rgba(6,42,52,0.92)'; c.fill();
-      c.lineWidth = 3; c.strokeStyle = zone.color; c.stroke();
-      text(c, zone.name, labelX, DC.WATER_Y - 35, 24, zone.color, 'center', '900');
+      outlined(c, zone.name, labelX, DC.WATER_Y - 30, 19, zone.color, 'center');
       var bobAt = S.poseBobber || { x: rod.tipX + 26, y: rod.tipY + 52 };
       drawLine(c, rod.tipX, rod.tipY, bobAt.x, bobAt.y - 10, S.poseBobber ? 34 : 4, '#ffffff', 4);
       drawBobber(c, bobAt.x, bobAt.y, 0);
@@ -1159,7 +1156,7 @@ DC.buttons = [];
         text(c, '!', 0, 2, 54, '#ffffff', 'center', '900');
         c.restore();
         var biteX = DC.clamp(S.bobber.x, 300, 800);
-        phaseBanner(c, biteX, bobY - 212, 460, 66, '#e74c3c',
+        phaseBanner(c, biteX, bobY - 196, 460, 66, '#e74c3c',
                     'BITE!  HOOK IT!', 'Press SPACE / CLICK right now');
       } else {
         phaseBanner(c, 312, 72, 484, 70, '#0e7a8c', 'WAIT FOR THE BITE...',
@@ -1226,29 +1223,25 @@ DC.buttons = [];
       c.fillStyle = '#ffd94d';
       c.beginPath(); c.arc(mouthX, mouthY, 7, 0, Math.PI * 2); c.fill();
       c.strokeStyle = '#08303a'; c.lineWidth = 2.5; c.stroke();
-      // name plate with rarity, weight and what this fish is worth
-      var plateW = Math.max(395, f.sp.name.length * 17 + 110);
+      // small name plate under the fish: rarity, weight, worth
+      var plateW = Math.max(300, f.sp.name.length * 14 + 80);
       var plateX = DC.clamp(f.x - plateW / 2, 330, DC.RAIL_X - plateW - 10);
-      var plateY = Math.min(624, f.y + f.len * f.sp.shape * 0.62 + 30);
-      rr(c, plateX, plateY, plateW, 62, 14);
-      c.fillStyle = 'rgba(6,42,52,0.92)'; c.fill();
-      c.lineWidth = 4; c.strokeStyle = DC.RARITY[f.sp.rarity].color; c.stroke();
-      text(c, f.sp.name, plateX + plateW / 2, plateY + 21, 29, '#ffffff', 'center', '900');
+      var plateY = Math.min(640, f.y + f.len * f.sp.shape * 0.62 + 26);
+      rr(c, plateX, plateY, plateW, 50, 12);
+      c.fillStyle = 'rgba(6,42,52,0.78)'; c.fill();
+      c.lineWidth = 2.5; c.strokeStyle = DC.RARITY[f.sp.rarity].color; c.stroke();
+      text(c, f.sp.name, plateX + plateW / 2, plateY + 17, 23, '#ffffff', 'center', '900');
       text(c, DC.RARITY[f.sp.rarity].label + '  -  ' + f.kg.toFixed(1) + ' kg  -  worth ' +
               DC.fmtGold(f.sp.price) + 'g',
-           plateX + plateW / 2, plateY + 47, 20, DC.RARITY[f.sp.rarity].color, 'center', '900');
+           plateX + plateW / 2, plateY + 38, 17, DC.RARITY[f.sp.rarity].color, 'center', '900');
       if (f.surge > 0.6) {
-        outlined(c, '<< SURGE - RELEASE! <<', f.x, plateY + 92, 32, '#ffb03d', 'center');
+        outlined(c, '<< SURGE - RELEASE! <<', f.x, plateY + 76, 26, '#ffb03d', 'center');
       }
-      var bannerY = 72;
       if (f.sp.rarity === 'legendary' || f.sp.rarity === 'epic') {
-        phaseBanner(c, DC.RAIL_X / 2, bannerY, 620, 50,
-                    f.sp.rarity === 'legendary' ? '#b8860b' : '#5e2ea6',
+        phaseBanner(c, DC.RAIL_X / 2, 76, 620, 50,
+                    f.sp.rarity === 'legendary' ? '#ffd94d' : '#c792ff',
                     '★ ' + DC.RARITY[f.sp.rarity].label + ' ON THE LINE ★', null);
-        bannerY += 60;
       }
-      phaseBanner(c, DC.RAIL_X / 2, bannerY, 620, 50, '#c7431f',
-                  'REEL!  HOLD = pull,  RELEASE = slack', null);
       if (f.tension > 88) {
         c.strokeStyle = 'rgba(231,76,60,' + (0.4 + Math.sin(t * 14) * 0.3) + ')';
         c.lineWidth = 10;
@@ -1271,6 +1264,7 @@ DC.buttons = [];
     rr(c, 24, 84, 1232, 62, 14);
     c.fillStyle = '#0e5a68'; c.fill();
     text(c, 'LAKESIDE SHOP', 64, 116, 36, '#ffffff', 'left', '900');
+    text(c, 'DAY WORTH  ' + DC.fmtGold(S.dayEarned) + ' gold', 640, 116, 26, '#a8ecff', 'center', '900');
     text(c, 'GOLD  ' + DC.fmtGold(S.gold), 1216, 116, 32, '#ffd94d', 'right', '900');
     var y = 156;
     DC.SHOP.forEach(function (cat) {
@@ -1310,9 +1304,14 @@ DC.buttons = [];
       });
       y += 124;
     });
+    var kit = ['rod', 'bait', 'line', 'boat'].map(function (key) {
+      return DC.shopItem(key, S.equipped[key]).name;
+    }).join('   -   ');
+    text(c, 'Equipped:  ' + kit, 640, 654, 20, '#7a6a4a', 'center', '800');
     text(c, 'DAY WORTH ' + DC.fmtGold(S.dayEarned) + ' gold   -   CAUGHT ' + S.caught +
-            ' fish   -   click a card to buy or equip   -   [S] / [Esc] close',
-         640, 680, 23, '#0e5a68', 'center', '900');
+            ' fish   -   best combo x' + Math.max(1, S.bestCombo) +
+            '   -   click a card to buy or equip   -   [S] / [Esc] close',
+         640, 684, 22, '#0e5a68', 'center', '900');
   }
 
   function drawLog(c, S) {
@@ -1334,25 +1333,31 @@ DC.buttons = [];
       c.lineWidth = 3;
       c.strokeStyle = found ? DC.RARITY[sp.rarity].color : 'rgba(20,60,80,0.25)'; c.stroke();
       if (found) {
-        drawFish(c, sp, x + w / 2, y + 40, 154, 1, {});
-        text(c, sp.name, x + w / 2, y + 82, 23, '#17323c', 'center', '900');
-        text(c, DC.RARITY[sp.rarity].label + ' - caught x' + entry.count + ' - best ' + entry.best.toFixed(1) + 'kg',
-             x + w / 2, y + 108, 17, DC.RARITY[sp.rarity].dark, 'center', '900');
+        drawFish(c, sp, x + w / 2, y + 34, sp.shape > 0.45 ? 116 : 146, 1, {});
+        text(c, sp.name, x + w / 2, y + 74, 22, '#17323c', 'center', '900');
+        text(c, DC.RARITY[sp.rarity].label + '  -  caught x' + entry.count +
+                '  -  best ' + entry.best.toFixed(1) + ' kg',
+             x + w / 2, y + 97, 16, DC.RARITY[sp.rarity].dark, 'center', '900');
+        text(c, DC.ZONES[sp.zone].name + ' water  -  worth ~' + DC.fmtGold(sp.price) + ' gold',
+             x + w / 2, y + 117, 16, '#7a6a4a', 'center', '800');
       } else {
-        drawFish(c, sp, x + w / 2, y + 40, 154, 1, { silhouette: true });
-        text(c, '???', x + w / 2, y + 82, 24, '#7a8a92', 'center', '900');
+        drawFish(c, sp, x + w / 2, y + 36, 146, 1, { silhouette: true });
+        text(c, '???', x + w / 2, y + 74, 23, '#7a8a92', 'center', '900');
         text(c, DC.RARITY[sp.rarity].label + '  -  ' + DC.ZONES[sp.zone].name + ' water',
-             x + w / 2, y + 108, 18, '#7a8a92', 'center', '800');
+             x + w / 2, y + 97, 16, '#7a8a92', 'center', '800');
+        text(c, 'not caught yet - worth ~' + DC.fmtGold(sp.price) + ' gold',
+             x + w / 2, y + 117, 16, '#7a8a92', 'center', '800');
       }
     });
     var recentStr = S.recent.slice(0, 4).map(function (r) {
-      return DC.speciesById(r.spId).name + ' +' + r.gold + 'g';
+      return DC.speciesById(r.spId).name + ' ' + r.kg.toFixed(1) + 'kg +' + r.gold + 'g';
     }).join('    ');
     text(c, 'DAY WORTH  ' + DC.fmtGold(S.dayEarned) + ' gold      CAUGHT ' + S.caught +
-            '      best combo x' + Math.max(1, S.bestCombo),
-         640, 604, 29, '#0e5a68', 'center', '900');
+            ' today      best combo x' + Math.max(1, S.bestCombo) +
+            '      goal ' + DC.fmtGold(S.goal) + 'g',
+         640, 604, 28, '#0e5a68', 'center', '900');
     text(c, recentStr ? 'Recent catches:  ' + recentStr : 'Recent: nothing yet - the lake is waiting.',
-         640, 638, 20, '#7a6a4a', 'center', '800');
+         640, 638, 19, '#7a6a4a', 'center', '800');
     text(c, '[L] or [Esc] to close', 640, 670, 18, '#7a6a4a', 'center', '700');
   }
 
@@ -1425,35 +1430,150 @@ DC.buttons = [];
     text(c, 'SPACE / click to keep fishing', 640, 618, 21, '#0e5a68', 'center', '900');
   }
 
+  // The title screen is a game poster: the whole canvas is the lake at
+  // sunset, the legendary koi leaping on the line, the angler leaning
+  // back on the dock. Small title, one start prompt, nothing else.
   function drawTitle(c, S) {
     var t = S.time;
-    c.fillStyle = 'rgba(6,36,44,0.28)';
-    c.fillRect(0, DC.HUD_H, DC.RAIL_X, DC.BOTTOM_Y - DC.HUD_H);
-    outlined(c, 'DAWNCATCH', 496, 168, 92, '#ffffff', 'center');
-    outlined(c, 'L A K E', 496, 238, 54, '#ffd94d', 'center');
-    text(c, 'Cast far. Hook fast. Reel gentle. Sell the day.', 496, 288, 24, '#ffffff', 'center', '900');
-    panel(c, 226, 322, 540, 168, 'rgba(255,246,221,0.96)', '#0e5a68');
-    var lines = [
-      'Hold SPACE to charge your cast, release to throw',
-      'Press SPACE the instant the bobber dips',
-      'Hold to reel - ease off when the fish surges',
-      'Buy better rods and bait in the shop [S]'
-    ];
-    lines.forEach(function (ln, i) {
-      text(c, ln, 496, 356 + i * 36, 21, '#17323c', 'center', '800');
-    });
-    var pulse = 1 + Math.sin(t * 4) * 0.04;
-    c.save(); c.translate(496, 552); c.scale(pulse, pulse);
-    rr(c, -262, -34, 524, 68, 34);
-    c.fillStyle = '#e4572e'; c.fill();
-    c.lineWidth = 4; c.strokeStyle = '#ffffff'; c.stroke();
-    text(c, 'CLICK OR PRESS SPACE TO FISH', 0, 2, 28, '#ffffff', 'center', '900');
+    var WY = 512;                       // poster waterline
+    // sunset sky
+    var sky = c.createLinearGradient(0, 0, 0, WY + 30);
+    sky.addColorStop(0, '#6a55b8');
+    sky.addColorStop(0.45, '#e86a8a');
+    sky.addColorStop(0.78, '#ff9a5c');
+    sky.addColorStop(1, '#ffd9a0');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, W, WY + 30);
+    // low sun with a wide glow, behind the leaping fish
+    var sunX = 1128, sunY = 392;
+    var glow = c.createRadialGradient(sunX, sunY, 20, sunX, sunY, 300);
+    glow.addColorStop(0, 'rgba(255,236,170,0.95)');
+    glow.addColorStop(0.4, 'rgba(255,190,110,0.55)');
+    glow.addColorStop(1, 'rgba(255,160,90,0)');
+    c.fillStyle = glow;
+    c.beginPath(); c.arc(sunX, sunY, 300, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff3c4';
+    c.beginPath(); c.arc(sunX, sunY, 78, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,170,80,0.85)'; c.lineWidth = 5; c.stroke();
+    // clouds and birds
+    drawCloud(c, 660 + Math.sin(t * 0.2) * 14, 92, 0.9, 0.75);
+    drawCloud(c, 1080, 150, 0.7, 0.7);
+    drawCloud(c, 420, 196, 0.55, 0.55);
+    c.strokeStyle = 'rgba(50,35,80,0.8)'; c.lineWidth = 3.5; c.lineCap = 'round';
+    for (var bi = 0; bi < 4; bi++) {
+      var bx = 560 + bi * 120 + Math.sin(t * 0.7 + bi * 2) * 16;
+      var by = 150 + bi * 30 + Math.sin(t * 2 + bi) * 5;
+      var flap = Math.sin(t * 7 + bi * 1.7) * 6;
+      c.beginPath();
+      c.moveTo(bx - 14, by + flap);
+      c.quadraticCurveTo(bx - 5, by - 7, bx, by);
+      c.quadraticCurveTo(bx + 5, by - 7, bx + 14, by + flap);
+      c.stroke();
+    }
+    // pine shore silhouette across the full width
+    c.fillStyle = '#2e6b4f';
+    c.beginPath();
+    c.moveTo(0, WY);
+    c.quadraticCurveTo(320, 424, 680, 478);
+    c.quadraticCurveTo(980, 436, W, 484);
+    c.lineTo(W, WY);
+    c.closePath(); c.fill();
+    drawPines(c, WY + 4, '#1d4a38', 4.2, 52, 112);
+    // the lake
+    var wat = c.createLinearGradient(0, WY, 0, H);
+    wat.addColorStop(0, '#35c2b2');
+    wat.addColorStop(0.35, '#1d93a8');
+    wat.addColorStop(1, '#0d5a74');
+    c.fillStyle = wat;
+    c.fillRect(0, WY, W, H - WY);
+    // sun glitter path, broken up so it sparkles instead of striping
+    c.fillStyle = 'rgba(255,240,170,0.4)';
+    for (var gi = 0; gi < 30; gi++) {
+      var gy = WY + 12 + gi * 9.5;
+      var gw = 34 + ((gi * 53) % 90) + Math.sin(t * 3 + gi * 1.8) * 16;
+      var gx = sunX - 120 + ((gi * 97) % 240) + Math.sin(gi * 4.7 + t * 2) * 14;
+      rr(c, gx - gw / 2, gy, gw, 4, 2);
+      c.fill();
+    }
+    // quiet life under the surface
+    drawFish(c, DC.SPECIES[6], 760, 706 + Math.sin(t * 2) * 5, 128, 1, { silhouette: true });
+    drawFish(c, DC.SPECIES[4], 1046, 744 + Math.sin(t * 2.4 + 2) * 5, 104, -1, { silhouette: true });
+    drawFish(c, DC.SPECIES[1], 566, 752 + Math.sin(t * 2.8 + 4) * 4, 84, 1, { silhouette: true });
+    drawLily(c, 520, WY + 34, 1.0, true);
+    drawLily(c, 1186, WY + 52, 0.9, true);
+    drawReeds(c, 1216, WY + 66, 5, t, 118);
+
+    // dock, boat and angler, scaled up for the poster
+    var SC = 1.18, OY = 86;
+    c.save();
+    c.translate(0, OY); c.scale(SC, SC);
+    var rod = drawDockAndAngler(c, S);
     c.restore();
-    // species parade along the water
-    [1, 4, 6, 9, 11].forEach(function (idx, i) {
-      var sp = DC.SPECIES[idx];
-      drawFish(c, sp, 150 + i * 185, 652 + Math.sin(t * 2.4 + i * 1.6) * 7, 128, 1, {});
-    });
+    var tipX = rod.tipX * SC, tipY = rod.tipY * SC + OY;
+
+    // the Aurora Koi, mid-leap, head up toward the rod
+    var koi = DC.speciesById('koi');
+    var fx = 856, fy = 336 + Math.sin(t * 1.6) * 8, flen = 505;
+    var tilt = -0.38 + Math.sin(t * 2.2) * 0.035;
+    var mouthX = fx - Math.cos(tilt) * flen * 0.5;
+    var mouthY = fy + Math.sin(tilt) * flen * 0.5;
+    var tailX = fx + Math.cos(tilt) * flen * 0.52;
+    // splash crown where the tail leaves the water
+    c.fillStyle = 'rgba(255,255,255,0.92)';
+    c.beginPath(); c.ellipse(tailX - 30, WY + 10, 150, 22, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(168,236,255,0.9)';
+    c.beginPath(); c.ellipse(tailX - 30, WY + 20, 182, 16, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 7;
+    for (var spI = 0; spI < 9; spI++) {
+      var spA = Math.PI * (0.1 + spI * 0.1);
+      var spR = 96 + (spI % 3) * 42;
+      var spX = tailX - 30 + Math.cos(spA) * spR;
+      var spY = WY - Math.sin(spA) * (70 + (spI % 4) * 26);
+      c.beginPath();
+      c.moveTo(tailX - 30 + Math.cos(spA) * 70, WY + 2);
+      c.quadraticCurveTo(spX, spY - 30, spX + Math.cos(spA) * 26, spY + 38);
+      c.stroke();
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(spX, spY - 10, 7.5, 0, Math.PI * 2); c.fill();
+    }
+    // spray droplets trailing the leap arc
+    for (var dr = 0; dr < 46; dr++) {
+      var da = dr / 46;
+      var dx = mouthX + 60 + da * (tailX - mouthX - 40) + Math.sin(dr * 12.9) * 26;
+      var dy = mouthY + 90 + da * da * (WY - mouthY - 60) + Math.cos(dr * 7.7) * 22;
+      c.globalAlpha = 0.35 + 0.6 * da;
+      c.fillStyle = dr % 3 ? '#ffffff' : '#a8ecff';
+      c.beginPath(); c.arc(dx, dy, 3 + (dr % 4) * 1.7, 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+    drawFish(c, koi, fx, fy, flen, -1, { tilt: tilt });
+    // foam where the belly grazes the surface
+    c.fillStyle = 'rgba(255,255,255,0.85)';
+    c.beginPath(); c.ellipse(fx + 80, WY + 12, 118, 15, 0, 0, Math.PI * 2); c.fill();
+    // thick taut line, rod tip to the hook in the koi's mouth,
+    // bobber riding the line
+    drawLine(c, tipX, tipY, mouthX, mouthY, 10, '#ffffff', 5);
+    drawBobber(c, tipX + (mouthX - tipX) * 0.42, tipY + (mouthY - tipY) * 0.42 + 8, 0);
+    c.strokeStyle = '#08303a'; c.lineWidth = 9; c.lineCap = 'round';
+    c.beginPath(); c.arc(mouthX + 4, mouthY + 14, 16, Math.PI * 0.9, Math.PI * 2.05); c.stroke();
+    c.strokeStyle = '#f4fbff'; c.lineWidth = 5;
+    c.beginPath(); c.arc(mouthX + 4, mouthY + 14, 16, Math.PI * 0.9, Math.PI * 2.05); c.stroke();
+    c.fillStyle = '#ffd94d';
+    c.beginPath(); c.arc(mouthX, mouthY, 8, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#08303a'; c.lineWidth = 2.5; c.stroke();
+
+    // small title, top left
+    outlined(c, 'DAWNCATCH', 50, 66, 58, '#ffffff', 'left');
+    outlined(c, 'L A K E', 53, 118, 36, '#ffd94d', 'left');
+    outlined(c, 'Cast far. Hook fast. Reel gentle.', 52, 158, 20, '#fff6dd', 'left');
+    // one quiet start prompt
+    var pulse = 1 + Math.sin(t * 4) * 0.03;
+    c.save(); c.translate(640, 744); c.scale(pulse, pulse);
+    rr(c, -216, -25, 432, 50, 25);
+    c.fillStyle = 'rgba(6,42,52,0.72)'; c.fill();
+    c.lineWidth = 2.5; c.strokeStyle = 'rgba(255,255,255,0.65)'; c.stroke();
+    text(c, 'CLICK OR PRESS SPACE TO FISH', 0, 1, 21, '#ffffff', 'center', '900');
+    c.restore();
   }
 
   function drawDayEnd(c, S) {
@@ -1483,13 +1603,16 @@ DC.buttons = [];
   DC.render = function (c, S) {
     DC.buttons = [];
     c.clearRect(0, 0, W, H);
+    if (S.mode === 'title' && !S.overlay) {
+      drawTitle(c, S);
+      return;
+    }
     drawScene(c, S);
     var rod = drawDockAndAngler(c, S);
     if (S.mode !== 'title') drawAction(c, S, rod);
     drawRail(c, S);
     drawHud(c, S);
     drawBottom(c, S);
-    if (S.mode === 'title') drawTitle(c, S);
     if (S.mode === 'caught') drawCatchCard(c, S);
     if (S.mode === 'dayend') drawDayEnd(c, S);
     if (S.overlay === 'shop') drawShop(c, S);

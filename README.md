@@ -46,24 +46,25 @@ alert, reel clicks, catch jingles and a gentle lake ambience with birds.
 All art is drawn in code on the canvas; there are no image or audio files
 and no network requests.
 
-## v2 improvements
+## v3 improvements
 
-- The hooked fish now thrashes half out of the surface with a foam and
-  spray splash crown, instead of floating above the water.
-- The fishing line is drawn thick with a dark outline and bright core,
-  running from the rod tip to a visible steel hook in the fish's mouth,
-  with the bobber riding the line.
-- Every phase announces itself with a big banner: AIM / CAST with power
-  percent and target depth zone, WAIT FOR THE BITE, BITE! HOOK IT!, and
-  REEL! HOLD = pull, RELEASE = slack (plus LEGENDARY ON THE LINE).
-- The tension meter has labeled zones: green SAFE and red DANGER, with a
-  large needle and a hint line that never clips the frame edge.
-- Catches are counted out loud: the catch card shows +1 CAUGHT with the
-  running total, the fish plate shows what the fish is worth, and the
-  catch log, shop prices and DAY WORTH figures are all larger.
-- Brighter sky and water, solid-backed SHALLOW / MID-WATER / DEEP pills,
-  and bigger bait, depth-chart and target-fish labels throughout, so the
-  whole game reads at thumbnail size.
+- The title screen is now a full-canvas game poster: a sunset lake, the
+  legendary Aurora Koi leaping clear of the water on a taut line, the
+  angler leaning back on the dock beside his boat, a small title and one
+  quiet start prompt. No HUD, no panels, no banners over the scene.
+- The big v2 phase banners are gone. Gameplay hints are small translucent
+  pills at the top of the scene, the depth-zone names are quiet lettering
+  on the lake bed, and the tension meter is colour zones with a needle
+  instead of SAFE / DANGER labels. The scene reads like a game again.
+- The hooked fish still thrashes half out of the surface with a foam and
+  spray splash crown, and the line is still drawn thick with a dark
+  outline and bright core, from the rod tip to a visible steel hook in
+  the fish's mouth, with the bobber riding the line.
+- Depth moved into the screens built for it: every catch-log card now
+  shows rarity, times caught, best weight, home water and gold worth for
+  all twelve species, with the day worth, catch count, best combo and
+  goal in the footer; the shop header shows the day worth and the footer
+  lists the full equipped kit.
 
 ## How to run
 
